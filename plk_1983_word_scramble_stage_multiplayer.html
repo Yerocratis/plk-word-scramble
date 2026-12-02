@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PLK 1983 Word Scramble | English Elite Team</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Fredoka for bold stage tiles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- PeerJS for real-time WebRTC stage-to-phone connectivity -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- QRCode.js for instant scannable join codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f4f8;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-tile {
+      font-family: 'Fredoka', sans-serif;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    /* Custom scrollbar for student roster */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.2);
+      border-radius: 9999px;
+    }
+    #qrcode img, #qrcode canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 select-none">
+
+  <!-- Hidden file input for PLK Crest image upload -->
+  <input type="file" id="crestFileInput" accept="image/*" class="hidden" />
+
+  <!-- ===================================================================== -->
+  <!-- TOP SCHOOL BRANDING HEADER                                            -->
+  <!-- ===================================================================== -->
+  <header class="w-full bg-gradient-to-r from-[#0b2545] via-[#13315c] to-[#1d4ed8] text-white shadow-lg border-b-4 border-amber-400 px-4 py-3 z-20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- School Crest & Title -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <button id="crestBtn" onclick="triggerCrestUpload()" title="Click to upload school crest (PLK Crest.png)"
+          class="relative group w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white p-1 shadow-md flex items-center justify-center overflow-hidden border-2 border-amber-300 hover:scale-105 transition shrink-0">
+          <img id="crestImg" src="PLK Crest.png" alt="PLK 1983 Crest" class="w-full h-full object-contain hidden"
+               onload="this.classList.remove('hidden'); document.getElementById('crestFallbackSvg').classList.add('hidden');"
+               onerror="this.classList.add('hidden'); document.getElementById('crestFallbackSvg').classList.remove('hidden');" />
+          <!-- Crisp SVG Shield Fallback -->
+          <svg id="crestFallbackSvg" viewBox="0 0 100 110" class="w-full h-full">
+            <path d="M50 4 L92 18 V54 C92 80 72 98 50 106 C28 98 8 80 8 54 V18 Z" fill="#0b2545" stroke="#f59e0b" stroke-width="5"/>
+            <path d="M50 12 L84 23 V53 C84 74 68 89 50 96 C32 89 16 74 16 53 V23 Z" fill="#1e3a8a"/>
+            <text x="50" y="48" text-anchor="middle" fill="#fbbf24" font-family="Inter, sans-serif" font-weight="900" font-size="22">PLK</text>
+            <text x="50" y="70" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="16">1983</text>
+          </svg>
+          <span class="absolute inset-0 bg-black/60 text-[10px] font-bold text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+            Crest
+          </span>
+        </button>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <h1 class="text-base sm:text-xl md:text-2xl font-black tracking-tight leading-tight">
+              Po Leung Kuk Lo Kit Sing (1983) College
+            </h1>
+            <span class="text-xs sm:text-sm font-bold text-amber-300 bg-white/10 px-2 py-0.5 rounded-lg">
+              保良局羅傑承（一九八三）中學
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-blue-100 tracking-wide">
+            Word Scramble Challenge &bull; <span class="text-amber-300 italic">brought to you by the English Elite Team</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Mode Switcher, Sound Toggle, Hosting Help -->
+      <div class="flex items-center gap-2">
+        <button id="hostingHelpBtn" onclick="toggleModal('hostingModal', true)"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-200 border border-white/15 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Stage Setup
+        </button>
+
+        <button id="muteBtn" onclick="toggleMute()" title="Toggle Sound Effects"
+          class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+          <span id="muteIcon">🔊</span>
+        </button>
+
+        <button id="switchModeBtn" onclick="switchModePrompt()"
+          class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow transition">
+          Switch to Player
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HOST VIEW (SMARTBOARD / STAGE SCREEN)                                 -->
+  <!-- ===================================================================== -->
+  <main id="hostContainer" class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 flex flex-col justify-between">
+
+    <!-- HOST LOBBY SCREEN -->
+    <section id="hostLobby" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Left Column: QR Code & Join Instructions -->
+      <div class="lg:col-span-5 bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-6 flex flex-col items-center justify-between text-center">
+        <div class="w-full">
+          <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black uppercase tracking-wider mb-2">
+            Step 1 &bull; Scan to Join on Phone
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Join the Stage Game!</h2>
+          <p class="text-sm text-slate-500 font-medium mt-1">Open your phone camera and scan the QR code below</p>
+        </div>
+
+        <!-- QR Box -->
+        <div class="my-4 p-4 bg-white rounded-3xl border-4 border-[#13315c] shadow-inner flex flex-col items-center justify-center relative">
+          <div id="qrcode" class="w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center"></div>
+          <div id="peerStatusBadge" class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+            Connecting to Stage Network...
+          </div>
+          <button id="openLocalTabBtn" onclick="openLocalPlayerTab()" class="hidden mt-2 text-xs font-extrabold text-blue-700 underline hover:text-blue-900">
+            + Open Test Player Tab
+          </button>
+        </div>
+
+        <!-- Manual Room Code Display -->
+        <div class="w-full bg-slate-900 text-white rounded-2xl p-4 shadow-md">
+          <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Or Enter Room Code</div>
+          <div id="hostRoomCodeDisplay" class="text-4xl sm:text-5xl font-black tracking-[0.2em] text-amber-400 mt-1 font-mono">
+            ----
+          </div>
+          <div id="joinUrlText" class="text-[11px] text-slate-400 truncate mt-2 select-all"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Connected Players Roster & Game Settings -->
+      <div class="lg:col-span-7 bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                Stage Contestants
+                <span id="playerCountBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-base font-black">
+                  0 / 30
+                </span>
+              </h3>
+              <p class="text-sm text-slate-500 font-medium">Students appear here automatically as they join</p>
+            </div>
+
+            <!-- Options Toggles -->
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+                <input type="checkbox" id="autoHintToggle" checked class="w-4 h-4 accent-blue-600 rounded" />
+                <span>Auto 1st-Letter Hint at 15s</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Student Roster Grid -->
+          <div id="lobbyRoster" class="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[300px] overflow-y-auto pr-1">
+            <!-- Empty state placeholder -->
+            <div id="emptyRosterMsg" class="col-span-full py-12 text-center text-slate-400">
+              <div class="text-4xl mb-2 animate-float">📱</div>
+              <p class="font-bold text-slate-600">Waiting for students to scan in...</p>
+              <p class="text-xs mt-1">Up to 30+ players can join simultaneously</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoring Legend & Start Action Bar -->
+        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs font-semibold text-slate-600 bg-blue-50 border border-blue-200 rounded-2xl px-4 py-2.5 w-full sm:w-auto">
+            <span class="font-black text-blue-900 block">Speed Scoring (30s Rounds):</span>
+            30–25s: <b class="text-emerald-700">100 pts</b> &bull; Drops <b class="text-rose-600">-15 pts</b> every 5s
+          </div>
+
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button onclick="startDemoMode()"
+              class="flex-1 sm:flex-initial px-4 py-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm transition">
+              Solo Demo
+            </button>
+            <button id="startGameBtn" onclick="startHostGame()"
+              class="flex-1 sm:flex-initial px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg shadow-lg shadow-emerald-500/30 transform active:scale-95 transition">
+              Start Game (10 Rounds) &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOST ACTIVE ROUND SCREEN -->
+    <section id="hostRound" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <!-- Top HUD Bar: Round Number, Live Points Bracket, Countdown Timer, Solved Counter -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Round Indicator -->
+        <div class="bg-white rounded-2xl p-4 shadow-md border-2 border-slate-200 flex flex-col justify-center">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-400">Question</span>
+          <span id="hostRoundNum" class="text-2xl sm:text-3xl font-black text-slate-900">1 / 10</span>
+        </div>
+
+        <!-- Current Live Points Worth -->
+        <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 rounded-2xl p-4 shadow-md flex flex-col justify-center">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-950/80">Current Value</span>
+          <div class="flex items-baseline gap-1">
+            <span id="hostLivePoints" class="text-3xl sm:text-4xl font-black">100</span>
+            <span class="text-sm font-extrabold">PTS</span>
+          </div>
+        </div>
+
+        <!-- 30s Countdown Timer -->
+        <div id="timerCard" class="bg-slate-900 text-white rounded-2xl p-4 shadow-md flex flex-col justify-center relative overflow-hidden">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-400 z-10">Time Remaining</span>
+          <div class="flex items-baseline gap-1 z-10">
+            <span id="hostTimerText" class="text-3xl sm:text-4xl font-black text-amber-400 font-mono">30</span>
+            <span class="text-sm font-bold text-slate-300">sec</span>
+          </div>
+          <!-- Progress bar bottom -->
+          <div class="w-full bg-slate-700 h-2 rounded-full mt-2 overflow-hidden z-10">
+            <div id="hostTimerBar" class="bg-emerald-400 h-full transition-all duration-200" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Solved Counter -->
+        <div class="bg-white rounded-2xl p-4 shadow-md border-2 border-slate-200 flex flex-col justify-center">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-400">Solved So Far</span>
+          <div class="flex items-baseline gap-2">
+            <span id="hostSolvedCount" class="text-2xl sm:text-3xl font-black text-emerald-600">0 / 0</span>
+            <span class="text-xs font-bold text-slate-500">players</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Stage: Clue Banner & Scrambled Letter Tiles -->
+      <div class="flex-1 bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-6 sm:p-10 flex flex-col items-center justify-center text-center relative">
+        <span class="px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-black uppercase tracking-widest mb-4">
+          Unscramble the Word
+        </span>
+
+        <!-- Clue Text -->
+        <h2 id="hostClueText" class="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 max-w-4xl leading-tight mb-8">
+          What language did they speak in Ancient Italy?
+        </h2>
+
+        <!-- Scrambled Tiles Container -->
+        <div id="scrambledTilesContainer" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 md:gap-4 my-2 max-w-5xl">
+          <!-- Tiles injected via JS -->
+        </div>
+
+        <!-- Word Structure Helper -->
+        <p id="wordStructureHint" class="mt-5 text-sm sm:text-base font-bold text-slate-500 tracking-wide">
+          5 Letters
+        </p>
+
+        <!-- Live Feed of Fast Solvers Pill Bar -->
+        <div id="liveSolversFeed" class="mt-6 flex flex-wrap items-center justify-center gap-2 min-h-[36px]">
+          <!-- Badges appear here as students get it right -->
+        </div>
+      </div>
+
+      <!-- Bottom Host Stage Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white/80 backdrop-blur rounded-2xl p-3 border border-slate-200">
+        <div class="flex items-center gap-2">
+          <button onclick="reshuffleHostLetters()"
+            class="px-4 py-2.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-sm transition">
+            🔀 Shuffle Tiles
+          </button>
+          <button id="manualHintBtn" onclick="revealFirstLetterHint()"
+            class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm transition">
+            💡 Reveal 1st Letter
+          </button>
+        </div>
+
+        <button onclick="finishCurrentRound()"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow transition">
+          End Round & Reveal Answer &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- HOST ROUND REVEAL & LEADERBOARD SCREEN -->
+    <section id="hostReveal" class="hidden flex-1 flex flex-col justify-between gap-5">
+      <!-- Unscrambled Answer Banner -->
+      <div class="bg-gradient-to-r from-[#0b2545] to-[#1d4ed8] text-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-400 text-center">
+        <div class="text-xs sm:text-sm font-black uppercase tracking-widest text-amber-300 mb-1">
+          Round <span id="revealRoundNum">1</span> Answer
+        </div>
+        <div id="revealClueReminder" class="text-sm sm:text-lg text-blue-100 font-medium mb-4">
+          Clue reminder
+        </div>
+        <div id="revealAnswerTiles" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <!-- Unscrambled gold/emerald tiles -->
+        </div>
+      </div>
+
+      <!-- Two-Column Standings: Fastest This Round & Overall Top 10 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+        <!-- Fastest This Round -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-lg border-2 border-slate-200 flex flex-col">
+          <h3 class="text-lg sm:text-xl font-black text-slate-900 pb-3 border-b border-slate-100 flex items-center gap-2">
+            ⚡ Fastest This Round
+          </h3>
+          <div id="roundFastestList" class="mt-3 space-y-2 flex-1 overflow-y-auto max-h-[280px]">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Overall Individual Leaderboard -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-lg border-2 border-slate-200 flex flex-col">
+          <h3 class="text-lg sm:text-xl font-black text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
+            <span>🏆 Individual Leaderboard (Top 10)</span>
+            <span class="text-xs font-bold text-slate-400 uppercase">Total Score</span>
+          </h3>
+          <div id="overallLeaderboardList" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 overflow-y-auto max-h-[280px]">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Round Action Bar -->
+      <div class="flex justify-end">
+        <button id="nextRoundBtn" onclick="advanceToNextRound()"
+          class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg shadow-lg transition">
+          Next Question &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- HOST FINAL PODIUM SCREEN -->
+    <section id="hostPodium" class="hidden flex-1 flex flex-col items-center justify-between gap-6 py-2">
+      <div class="text-center">
+        <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-widest">
+          Final Stage Results
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 mt-2">
+          English Elite Champions!
+        </h2>
+      </div>
+
+      <!-- Olympic Podium Top 3 -->
+      <div id="podiumStage" class="w-full max-w-4xl grid grid-cols-3 gap-3 sm:gap-6 items-end pt-6 px-2">
+        <!-- 2nd Place -->
+        <div id="podium2" class="flex flex-col items-center text-center">
+          <div class="text-3xl sm:text-4xl mb-1">🥈</div>
+          <div id="podium2Name" class="font-black text-slate-800 text-sm sm:text-xl truncate max-w-full px-1">---</div>
+          <div id="podium2Score" class="text-xs sm:text-base font-extrabold text-slate-500 mb-2">0 pts</div>
+          <div class="w-full h-28 sm:h-36 bg-gradient-to-t from-slate-300 to-slate-200 rounded-t-3xl border-t-4 border-slate-400 shadow-lg flex items-center justify-center">
+            <span class="text-3xl sm:text-5xl font-black text-slate-600">2</span>
+          </div>
+        </div>
+
+        <!-- 1st Place -->
+        <div id="podium1" class="flex flex-col items-center text-center">
+          <div class="text-4xl sm:text-5xl mb-1 animate-bounce">👑</div>
+          <div id="podium1Name" class="font-black text-slate-900 text-base sm:text-2xl truncate max-w-full px-1">---</div>
+          <div id="podium1Score" class="text-sm sm:text-lg font-black text-amber-600 mb-2">0 pts</div>
+          <div class="w-full h-36 sm:h-48 bg-gradient-to-t from-amber-400 to-yellow-300 rounded-t-3xl border-t-4 border-amber-500 shadow-xl flex items-center justify-center">
+            <span class="text-4xl sm:text-6xl font-black text-amber-900">1</span>
+          </div>
+        </div>
+
+        <!-- 3rd Place -->
+        <div id="podium3" class="flex flex-col items-center text-center">
+          <div class="text-3xl sm:text-4xl mb-1">🥉</div>
+          <div id="podium3Name" class="font-black text-slate-800 text-sm sm:text-xl truncate max-w-full px-1">---</div>
+          <div id="podium3Score" class="text-xs sm:text-base font-extrabold text-slate-500 mb-2">0 pts</div>
+          <div class="w-full h-24 sm:h-28 bg-gradient-to-t from-orange-300 to-amber-200 rounded-t-3xl border-t-4 border-orange-400 shadow-lg flex items-center justify-center">
+            <span class="text-3xl sm:text-5xl font-black text-orange-800">3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remaining Top Standings -->
+      <div id="finalRunnerUps" class="w-full max-w-4xl bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto">
+        <!-- Ranks 4+ -->
+      </div>
+
+      <button onclick="resetToLobby()"
+        class="px-8 py-4 rounded-2xl bg-[#0b2545] hover:bg-blue-900 text-white font-black text-base sm:text-lg shadow-lg transition">
+        Play Again / Back to Lobby
+      </button>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PLAYER VIEW (MOBILE PHONE CONTROLLER)                                 -->
+  <!-- ===================================================================== -->
+  <main id="playerContainer" class="hidden flex-1 w-full max-w-md mx-auto p-4 flex flex-col justify-between">
+
+    <!-- PLAYER JOIN SCREEN -->
+    <section id="playerJoinScreen" class="bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-6 my-auto">
+      <div class="text-center mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black uppercase tracking-wider">
+          Student Controller
+        </span>
+        <h2 class="text-2xl font-black text-slate-900 mt-2">Enter the Stage Game</h2>
+        <p class="text-xs text-slate-500 mt-1">Type the 4-letter Room Code shown on the big screen</p>
+      </div>
+
+      <form id="playerJoinForm" onsubmit="handlePlayerJoin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-slate-600 mb-1.5">Room Code</label>
+          <input type="text" id="playerRoomInput" maxlength="4" required placeholder="e.g. PLKS"
+            autocorrect="off" autocomplete="off" autocapitalize="characters" spellcheck="false"
+            class="w-full text-center text-3xl font-black tracking-[0.25em] uppercase py-3.5 px-4 rounded-2xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none bg-slate-50 font-mono" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-slate-600 mb-1.5">Your Class &amp; Name</label>
+          <input type="text" id="playerNameInput" maxlength="18" required placeholder="e.g. 2A Chloe"
+            autocomplete="off" spellcheck="false"
+            class="w-full text-center text-xl font-bold py-3.5 px-4 rounded-2xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none bg-slate-50" />
+        </div>
+
+        <div id="playerJoinError" class="hidden text-center text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+          Could not find that room. Check the code on screen!
+        </div>
+
+        <button type="submit" id="playerJoinBtn"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#0b2545] to-[#1d4ed8] hover:opacity-95 text-white font-black text-lg shadow-lg active:scale-95 transition">
+          Join Game &rarr;
+        </button>
+      </form>
+    </section>
+
+    <!-- PLAYER WAITING LOBBY SCREEN -->
+    <section id="playerLobbyScreen" class="hidden bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-6 my-auto text-center">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 text-3xl flex items-center justify-center mx-auto mb-4 animate-bounce">
+        ✅
+      </div>
+      <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black uppercase">
+        Connected to Stage
+      </span>
+      <h2 id="playerDisplayBadge" class="text-2xl font-black text-slate-900 mt-3">2A Chloe</h2>
+      <p class="text-sm text-slate-500 mt-2">
+        Look at the big screen! Waiting for the host to start Round 1...
+      </p>
+
+      <div class="mt-6 p-4 rounded-2xl bg-blue-50 border border-blue-100 text-xs text-blue-900 font-semibold">
+        💡 <b>Tip:</b> Faster answers score up to <b>100 points</b>! Every 5 seconds drops 15 points.
+      </div>
+    </section>
+
+    <!-- PLAYER ACTIVE ROUND CONTROLLER -->
+    <section id="playerRoundScreen" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <!-- Top Status Strip -->
+      <div class="bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between shadow">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Round</span>
+          <span id="playerRoundNum" class="text-lg font-black">1 / 10</span>
+        </div>
+        <div class="text-center">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Speed Value</span>
+          <span id="playerLivePoints" class="text-lg font-black text-amber-400">100 PTS</span>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Your Score</span>
+          <span id="playerTotalScore" class="text-lg font-black text-emerald-400">0</span>
+        </div>
+      </div>
+
+      <!-- Clue & Input Card -->
+      <div id="playerInputCard" class="bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-5 flex-1 flex flex-col justify-center">
+        <div class="text-xs font-black uppercase tracking-wider text-indigo-600 mb-1">Clue</div>
+        <p id="playerClueText" class="text-lg font-extrabold text-slate-900 leading-snug mb-4">
+          What language did they speak in Ancient Italy?
+        </p>
+
+        <!-- Letter Slot Boxes Visual Aid -->
+        <div id="playerLetterPattern" class="flex flex-wrap items-center justify-center gap-1.5 mb-5">
+          <!-- Shows blank boxes (and first letter if hinted!) -->
+        </div>
+
+        <!-- Guess Form -->
+        <form id="playerAnswerForm" onsubmit="submitPlayerAnswer(event)" class="space-y-3">
+          <input type="text" id="playerAnswerInput" placeholder="TYPE ANSWER..."
+            autocorrect="off" autocomplete="off" autocapitalize="characters" spellcheck="false"
+            class="w-full text-center text-2xl font-black uppercase tracking-widest py-4 px-3 rounded-2xl border-3 border-blue-500 focus:border-indigo-700 focus:outline-none bg-blue-50/50 text-slate-900" />
+
+          <div id="playerFeedbackBanner" class="hidden text-center text-sm font-black py-2 px-3 rounded-xl"></div>
+
+          <button type="submit" id="playerSubmitBtn"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xl shadow-lg active:scale-95 transition">
+            SUBMIT ANSWER
+          </button>
+        </form>
+      </div>
+
+      <!-- Solved Locked Card (Shown once student gets it right) -->
+      <div id="playerSolvedCard" class="hidden bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-3xl shadow-xl p-6 flex-1 flex flex-col items-center justify-center text-center animate-pop">
+        <div class="text-5xl mb-3">🎉</div>
+        <h3 class="text-2xl font-black">Correct!</h3>
+        <div id="playerEarnedBadge" class="mt-2 px-5 py-2 rounded-2xl bg-white text-emerald-800 text-3xl font-black shadow">
+          +100 PTS
+        </div>
+        <p id="playerSpeedRankText" class="mt-3 text-sm font-bold text-emerald-100">
+          You were #1 fastest this round!
+        </p>
+        <p class="mt-6 text-xs text-emerald-100/80">Watch the big screen for the leaderboard...</p>
+      </div>
+    </section>
+
+    <!-- PLAYER BETWEEN ROUNDS / FINAL STANDINGS SCREEN -->
+    <section id="playerStandingsScreen" class="hidden bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-6 my-auto text-center">
+      <div id="playerStandingsEmoji" class="text-5xl mb-3">🏅</div>
+      <div id="playerStandingsLabel" class="text-xs font-black uppercase tracking-widest text-slate-400">
+        Current Standing
+      </div>
+      <div id="playerRankDisplay" class="text-5xl font-black text-slate-900 mt-1">
+        #1
+      </div>
+      <div id="playerFinalPointsDisplay" class="text-xl font-extrabold text-blue-600 mt-2">
+        0 Points
+      </div>
+      <div id="playerCorrectAnswerNote" class="mt-4 p-3 rounded-2xl bg-slate-100 text-xs font-bold text-slate-700">
+        Answer: LATIN
+      </div>
+      <p id="playerNextPrompt" class="mt-5 text-xs text-slate-400 font-semibold">
+        Get ready for the next question...
+      </p>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE HOSTING & QR SETUP GUIDE MODAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="hostingModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-xl font-black text-slate-900">Stage &amp; QR Code Setup Guide</h3>
+        <button onclick="toggleModal('hostingModal', false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm text-slate-600 leading-relaxed">
+        <p>
+          <b class="text-slate-900">1. Why Online Hosting Matters:</b> Student phone cameras can only open web links (<code class="bg-slate-100 px-1 rounded">https://...</code>), not local <code class="bg-slate-100 px-1 rounded">file://</code> files. Upload this single HTML file to <b>GitHub Pages</b>, <b>Netlify Drop</b>, or <b>Firebase Hosting</b> so the QR code opens straight on their phones.
+        </p>
+        <p>
+          <b class="text-slate-900">2. School Crest Logo:</b> Click the shield icon in the top-left corner at any time to load your <code class="bg-slate-100 px-1 rounded">PLK Crest.png</code> file. It automatically saves in your browser!
+        </p>
+        <p>
+          <b class="text-slate-900">3. Testing Without Phones:</b> Use the <b>Solo Demo</b> button on the lobby screen to preview all 10 questions, timer tiers, and sound effects on stage.
+        </p>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button onclick="toggleModal('hostingModal', false)" class="px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (PEERJS, SCORING, SCRAMBLER, WEB AUDIO)             -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. GAME DATA: 10 CUSTOM QUESTIONS & ANSWERS
+     * =========================================================================
+     */
+    const QUESTIONS = [
+      { clue: "What language did they speak in Ancient Italy?", answer: "LATIN" },
+      { clue: "Who is the most handsome teacher in our school?", answer: "COREY" },
+      { clue: "What school subject teaches us about how organisms work?", answer: "BIOLOGY" },
+      { clue: "What sport uses a racket and a birdie?", answer: "BADMINTON" },
+      { clue: "What country is Ms. Grace from?", answer: "WALES" },
+      { clue: "Where was the English Study Tour last summer?", answer: "AUSTRALIA" },
+      { clue: "What is the name of the boat that crosses Victoria Harbor?", answer: "STAR FERRY" },
+      { clue: "What is the name of the villain in the Harry Potter stories?", answer: "VOLDEMORT" },
+      { clue: "Where will the NEXT English study tour visit?", answer: "SINGAPORE" },
+      { clue: "According to Mr. Corey, what is everyone’s favourite part of each day?", answer: "MINDFULNESS" }
+    ];
+
+    const ROUND_DURATION = 30; // 30 seconds per round
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE
+     * =========================================================================
+     */
+    let appMode = "host"; // "host" | "player"
+    let isDemoMode = false;
+    let isMuted = false;
+
+    // Host PeerJS State
+    let hostPeer = null;
+    let roomCode = "";
+    let useLocalFallback = false;
+    let localChannel = null;
+    let players = {}; // { peerId: { id, name, score, solvedRound, roundPoints, roundTimeTaken, conn } }
+    let currentRoundIdx = 0;
+    let roundState = "lobby"; // "lobby" | "active" | "reveal" | "podium"
+    let timeRemaining = ROUND_DURATION;
+    let roundTimerInterval = null;
+    let currentScrambled = [];
+    let firstLetterRevealed = false;
+    let roundSolversOrder = []; // Array of { name, points, timeTaken }
+
+    // Player PeerJS State
+    let playerPeer = null;
+    let hostConn = null;
+    let playerLocalChannel = null;
+    let myLocalPlayerId = "local-" + Math.random().toString(36).slice(2, 8);
+    let myPlayerName = "";
+    let myTotalScore = 0;
+    let mySolvedThisRound = false;
+
+    /**
+     * =========================================================================
+     * 3. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL MP3 DEPENDENCIES)
+     * =========================================================================
+     */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx && AudioCtx) {
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = "sine", duration = 0.15, volume = 0.15, delay = 0) {
+      if (isMuted) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio autoplay blocks
+      }
+    }
+
+    function sfxPlayerJoin() {
+      playTone(523.25, "triangle", 0.12, 0.12, 0);
+      playTone(659.25, "triangle", 0.18, 0.12, 0.08);
+    }
+
+    function sfxCorrect() {
+      playTone(587.33, "sine", 0.12, 0.16, 0);
+      playTone(880.00, "sine", 0.25, 0.18, 0.09);
+    }
+
+    function sfxWrong() {
+      playTone(180, "sawtooth", 0.18, 0.12, 0);
+    }
+
+    function sfxTick() {
+      playTone(800, "square", 0.05, 0.06, 0);
+    }
+
+    function sfxReveal() {
+      playTone(523.25, "triangle", 0.15, 0.16, 0);
+      playTone(659.25, "triangle", 0.15, 0.16, 0.12);
+      playTone(783.99, "triangle", 0.15, 0.16, 0.24);
+      playTone(1046.50, "triangle", 0.4, 0.2, 0.36);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("muteIcon").textContent = isMuted ? "🔇" : "🔊";
+    }
+
+    /**
+     * =========================================================================
+     * 4. CREST PERSISTENCE & MODAL HELPERS
+     * =========================================================================
+     */
+    function triggerCrestUpload() {
+      document.getElementById("crestFileInput").click();
+    }
+
+    document.getElementById("crestFileInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const dataUrl = evt.target.result;
+        try {
+          localStorage.setItem("plk_1983_crest", dataUrl);
+        } catch (err) {
+          // Storage quota fallback
+        }
+        applyCrestImage(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function applyCrestImage(src) {
+      const img = document.getElementById("crestImg");
+      const svg = document.getElementById("crestFallbackSvg");
+      img.src = src;
+      img.classList.remove("hidden");
+      svg.classList.add("hidden");
+    }
+
+    function loadSavedCrest() {
+      try {
+        const saved = localStorage.getItem("plk_1983_crest");
+        if (saved) {
+          applyCrestImage(saved);
+        }
+      } catch (e) {}
+    }
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (show) el.classList.remove("hidden");
+      else el.classList.add("hidden");
+    }
+
+    /**
+     * =========================================================================
+     * 5. INITIALIZATION & MODE ROUTING
+     * =========================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedCrest();
+
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = params.get("room");
+      const urlMode = params.get("mode");
+
+      // Auto-switch to Player Mode if ?room=XXXX is present or small screen
+      if (urlRoom || urlMode === "player") {
+        activatePlayerMode(urlRoom ? urlRoom.toUpperCase() : "");
+      } else {
+        activateHostMode();
+      }
+    });
+
+    function switchModePrompt() {
+      if (appMode === "host") {
+        activatePlayerMode(roomCode);
+      } else {
+        activateHostMode();
+      }
+    }
+
+    function activateHostMode() {
+      appMode = "host";
+      document.getElementById("hostContainer").classList.remove("hidden");
+      document.getElementById("playerContainer").classList.add("hidden");
+      document.getElementById("switchModeBtn").textContent = "Switch to Player";
+      document.getElementById("hostingHelpBtn").classList.remove("hidden");
+
+      if (!hostPeer) {
+        initHostPeer();
+      }
+    }
+
+    function activatePlayerMode(prefillRoom = "") {
+      appMode = "player";
+      document.getElementById("hostContainer").classList.add("hidden");
+      document.getElementById("playerContainer").classList.remove("hidden");
+      document.getElementById("switchModeBtn").textContent = "Host Screen";
+      document.getElementById("hostingHelpBtn").classList.add("hidden");
+
+      if (prefillRoom) {
+        document.getElementById("playerRoomInput").value = prefillRoom.replace(/[^A-Z0-9]/gi, "").slice(0, 4).toUpperCase();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. SCORING & WORD SCRAMBLING ALGORITHMS
+     * =========================================================================
+     */
+    /**
+     * Stepped speed scoring:
+     * Starts at 100 pts (30.0s - 25.01s), drops 15 pts every 5 seconds:
+     * [30..25): 100
+     * [25..20): 85
+     * [20..15): 70
+     * [15..10): 55
+     * [10..5):  40
+     * [5..0]:   25
+     */
+    function calculateStepScore(secondsLeft) {
+      const clamped = Math.max(0.01, Math.min(ROUND_DURATION, secondsLeft));
+      const elapsed = ROUND_DURATION - clamped; // 0 to 29.99
+      const bracket = Math.min(5, Math.floor(elapsed / 5));
+      return Math.max(25, 100 - bracket * 15);
+    }
+
+    /**
+     * Scrambles each word independently so multi-word answers (like STAR FERRY)
+     * preserve word boundaries and never match the unscrambled word.
+     */
+    function scramblePhrase(answer) {
+      const words = answer.toUpperCase().split(" ");
+      return words.map(word => {
+        if (word.length <= 1) return word.split("");
+        let chars = word.split("");
+        let attempts = 0;
+        do {
+          for (let i = chars.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [chars[i], chars[j]] = [chars[j], chars[i]];
+          }
+          attempts++;
+        } while (chars.join("") === word && attempts < 20);
+        return chars;
+      });
+    }
+
+    function normalizeGuess(str) {
+      return (str || "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    /**
+     * =========================================================================
+     * 7. HOST PEERJS NETWORKING & QR CODE GENERATION
+     * =========================================================================
+     */
+    function generateRoomCode() {
+      // Avoid confusing characters like O/0, I/1
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function initHostPeer() {
+      roomCode = generateRoomCode();
+      const peerId = "PLK1983-" + roomCode;
+
+      document.getElementById("hostRoomCodeDisplay").textContent = roomCode;
+      renderJoinQRCode(roomCode);
+
+      // Detect sandboxed environments (e.g. Canvas preview) where external WebSockets are restricted
+      const isSandboxed = window.location.protocol === "about:" ||
+                          window.location.href.includes("usercontent") ||
+                          window.location.href.includes("webcontainer") ||
+                          typeof Peer === "undefined";
+
+      if (isSandboxed) {
+        enableHostLocalFallback("Sandbox Preview Mode (Same-Browser Sync)");
+        return;
+      }
+
+      try {
+        hostPeer = new Peer(peerId, { debug: 0 });
+
+        hostPeer.on("open", (id) => {
+          const badge = document.getElementById("peerStatusBadge");
+          badge.className = "mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold";
+          badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Live & Ready for Phones`;
+        });
+
+        hostPeer.on("connection", (conn) => {
+          setupHostConnection(conn);
+        });
+
+        hostPeer.on("error", (err) => {
+          if (err.type === "unavailable-id") {
+            hostPeer.destroy();
+            initHostPeer();
+          } else {
+            enableHostLocalFallback("Preview / Offline Mode (Local Sync Active)");
+          }
+        });
+      } catch (e) {
+        enableHostLocalFallback("Preview / Offline Mode (Local Sync Active)");
+      }
+    }
+
+    function enableHostLocalFallback(labelText) {
+      useLocalFallback = true;
+      const badge = document.getElementById("peerStatusBadge");
+      badge.className = "mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold";
+      badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> ${labelText}`;
+      document.getElementById("openLocalTabBtn").classList.remove("hidden");
+
+      if ("BroadcastChannel" in window) {
+        if (localChannel) localChannel.close();
+        localChannel = new BroadcastChannel("PLK1983_STAGE_" + roomCode);
+        localChannel.onmessage = (event) => {
+          const msg = event.data;
+          if (!msg || !msg.senderId) return;
+          const virtualConn = {
+            peer: msg.senderId,
+            open: true,
+            send: (payload) => {
+              localChannel.postMessage({ targetId: msg.senderId, payload });
+            }
+          };
+          handleHostMessage(virtualConn, msg.payload);
+        };
+      }
+    }
+
+    function openLocalPlayerTab() {
+      const baseUrl = window.location.href.split("?")[0];
+      window.open(`${baseUrl}?room=${roomCode}`, "_blank");
+    }
+
+    function renderJoinQRCode(code) {
+      const baseUrl = window.location.href.split("?")[0];
+      const joinUrl = `${baseUrl}?room=${code}`;
+      document.getElementById("joinUrlText").textContent = joinUrl;
+
+      const qrContainer = document.getElementById("qrcode");
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, {
+        text: joinUrl,
+        width: 208,
+        height: 208,
+        colorDark: "#0b2545",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function setupHostConnection(conn) {
+      conn.on("data", (data) => {
+        handleHostMessage(conn, data);
+      });
+
+      conn.on("close", () => {
+        // Keep player score in leaderboard even if phone screen locks momentarily
+      });
+    }
+
+    function handleHostMessage(conn, data) {
+      if (!data || !data.type) return;
+
+      if (data.type === "JOIN") {
+        const cleanName = (data.name || "Student").trim().slice(0, 18);
+        // Reconnect existing player with same name if disconnected, else create new
+        let existingId = Object.keys(players).find(
+          id => players[id].name.toLowerCase() === cleanName.toLowerCase()
+        );
+
+        if (existingId && existingId !== conn.peer) {
+          players[conn.peer] = { ...players[existingId], id: conn.peer, conn };
+          delete players[existingId];
+        } else if (!players[conn.peer]) {
+          players[conn.peer] = {
+            id: conn.peer,
+            name: cleanName,
+            score: 0,
+            solvedRound: false,
+            roundPoints: 0,
+            roundTimeTaken: 0,
+            conn
+          };
+        } else {
+          players[conn.peer].conn = conn;
+          players[conn.peer].name = cleanName;
+        }
+
+        sfxPlayerJoin();
+        updateLobbyRosterUI();
+
+        // Send welcome & current state sync
+        conn.send({
+          type: "WELCOME",
+          name: players[conn.peer].name,
+          score: players[conn.peer].score,
+          roundState,
+          roundIdx: currentRoundIdx,
+          totalRounds: QUESTIONS.length,
+          clue: QUESTIONS[currentRoundIdx].clue,
+          wordLengths: QUESTIONS[currentRoundIdx].answer.split(" ").map(w => w.length),
+          firstLetterHint: firstLetterRevealed ? QUESTIONS[currentRoundIdx].answer[0] : null,
+          pointsAvailable: calculateStepScore(timeRemaining),
+          alreadySolved: players[conn.peer].solvedRound
+        });
+      }
+
+      if (data.type === "GUESS") {
+        handleHostReceiveGuess(conn.peer, data.guess);
+      }
+    }
+
+    function broadcastToPlayers(payload) {
+      Object.values(players).forEach(p => {
+        if (p.conn && p.conn.open) {
+          try {
+            p.conn.send(payload);
+          } catch (e) {}
+        }
+      });
+    }
+
+    function updateLobbyRosterUI() {
+      const list = Object.values(players);
+      document.getElementById("playerCountBadge").textContent = `${list.length} / 30`;
+
+      const roster = document.getElementById("lobbyRoster");
+      const emptyMsg = document.getElementById("emptyRosterMsg");
+
+      if (list.length === 0) {
+        emptyMsg.classList.remove("hidden");
+        return;
+      }
+
+      emptyMsg.classList.add("hidden");
+      roster.innerHTML = list.map((p, idx) => `
+        <div class="animate-pop bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl px-3 py-2.5 flex items-center gap-2 shadow-sm">
+          <span class="w-6 h-6 rounded-full bg-[#13315c] text-white text-xs font-black flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </span>
+          <span class="font-extrabold text-slate-800 text-sm truncate">${escapeHtml(p.name)}</span>
+        </div>
+      `).join("");
+    }
+
+    /**
+     * =========================================================================
+     * 8. HOST GAME FLOW (LOBBY -> ACTIVE ROUND -> REVEAL -> PODIUM)
+     * =========================================================================
+     */
+    function showHostScreen(screenId) {
+      ["hostLobby", "hostRound", "hostReveal", "hostPodium"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(screenId).classList.remove("hidden");
+    }
+
+    function startDemoMode() {
+      isDemoMode = true;
+      // Add 4 simulated classmates so the stage leaderboard & pacing can be previewed solo
+      const demoNames = ["1A Leo", "3B Chloe", "4C Marcus", "2D Sophie"];
+      demoNames.forEach((name, idx) => {
+        const id = "demo-" + idx;
+        players[id] = {
+          id,
+          name,
+          score: 0,
+          solvedRound: false,
+          roundPoints: 0,
+          roundTimeTaken: 0,
+          conn: null,
+          isBot: true
+        };
+      });
+      startHostGame();
+    }
+
+    function startHostGame() {
+      ensureAudio();
+      currentRoundIdx = 0;
+      Object.values(players).forEach(p => {
+        p.score = 0;
+        p.solvedRound = false;
+        p.roundPoints = 0;
+      });
+      startRound(0);
+    }
+
+    function startRound(idx) {
+      currentRoundIdx = idx;
+      roundState = "active";
+      timeRemaining = ROUND_DURATION;
+      firstLetterRevealed = false;
+      roundSolversOrder = [];
+
+      const q = QUESTIONS[idx];
+      currentScrambled = scramblePhrase(q.answer);
+
+      // Reset per-round player flags
+      Object.values(players).forEach(p => {
+        p.solvedRound = false;
+        p.roundPoints = 0;
+        p.roundTimeTaken = 0;
+      });
+
+      // Update Host UI
+      showHostScreen("hostRound");
+      document.getElementById("hostRoundNum").textContent = `${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("hostClueText").textContent = q.clue;
+      document.getElementById("liveSolversFeed").innerHTML = "";
+      document.getElementById("manualHintBtn").disabled = false;
+      document.getElementById("manualHintBtn").classList.remove("opacity-50");
+
+      const words = q.answer.split(" ");
+      document.getElementById("wordStructureHint").textContent =
+        words.length > 1
+          ? `${words.length} Words (${words.map(w => w.length + " letters").join(" + ")})`
+          : `${words[0].length} Letters`;
+
+      renderScrambledTiles();
+      updateSolvedCounter();
+      updateTimerDisplay();
+
+      // Notify connected phones
+      broadcastToPlayers({
+        type: "ROUND_START",
+        roundIdx: idx,
+        totalRounds: QUESTIONS.length,
+        clue: q.clue,
+        wordLengths: words.map(w => w.length),
+        pointsAvailable: 100
+      });
+
+      // Schedule simulated bots if in Solo Demo Mode
+      if (isDemoMode) {
+        scheduleDemoBots(q.answer);
+      }
+
+      // Start 100ms high-precision countdown loop
+      clearInterval(roundTimerInterval);
+      let lastWholeSecond = ROUND_DURATION;
+      let lastPointsBracket = 100;
+
+      roundTimerInterval = setInterval(() => {
+        timeRemaining = Math.max(0, +(timeRemaining - 0.1).toFixed(1));
+        updateTimerDisplay();
+
+        const wholeSec = Math.ceil(timeRemaining);
+        if (wholeSec !== lastWholeSecond) {
+          lastWholeSecond = wholeSec;
+          if (wholeSec <= 5 && wholeSec > 0) {
+            sfxTick();
+          }
+          // Auto first-letter hint at 15s remaining if enabled
+          if (wholeSec === 15 && document.getElementById("autoHintToggle").checked && !firstLetterRevealed) {
+            revealFirstLetterHint();
+          }
+        }
+
+        const currentPts = calculateStepScore(timeRemaining);
+        if (currentPts !== lastPointsBracket) {
+          lastPointsBracket = currentPts;
+          broadcastToPlayers({ type: "POINTS_TICK", pointsAvailable: currentPts });
+        }
+
+        if (timeRemaining <= 0) {
+          finishCurrentRound();
+        }
+      }, 100);
+    }
+
+    function updateTimerDisplay() {
+      const whole = Math.ceil(timeRemaining);
+      const pts = calculateStepScore(timeRemaining);
+
+      document.getElementById("hostTimerText").textContent = whole;
+      document.getElementById("hostLivePoints").textContent = pts;
+
+      const pct = (timeRemaining / ROUND_DURATION) * 100;
+      const bar = document.getElementById("hostTimerBar");
+      bar.style.width = `${pct}%`;
+
+      if (whole <= 5) {
+        bar.className = "bg-rose-500 h-full transition-all duration-100";
+        document.getElementById("hostTimerText").className = "text-3xl sm:text-4xl font-black text-rose-400 font-mono animate-pulse";
+      } else if (whole <= 15) {
+        bar.className = "bg-amber-400 h-full transition-all duration-100";
+        document.getElementById("hostTimerText").className = "text-3xl sm:text-4xl font-black text-amber-300 font-mono";
+      } else {
+        bar.className = "bg-emerald-400 h-full transition-all duration-100";
+        document.getElementById("hostTimerText").className = "text-3xl sm:text-4xl font-black text-amber-400 font-mono";
+      }
+    }
+
+    function renderScrambledTiles() {
+      const container = document.getElementById("scrambledTilesContainer");
+      const answerWords = QUESTIONS[currentRoundIdx].answer.split(" ");
+
+      container.innerHTML = currentScrambled.map((wordChars, wIdx) => {
+        const tilesHtml = wordChars.map((ch, cIdx) => {
+          const isLockedFirst = firstLetterRevealed && wIdx === 0 && cIdx === 0;
+          const displayChar = isLockedFirst ? answerWords[0][0] : ch;
+          const tileStyle = isLockedFirst
+            ? "bg-gradient-to-b from-emerald-400 to-emerald-600 text-white border-emerald-700 ring-4 ring-emerald-200"
+            : "bg-gradient-to-b from-amber-300 to-amber-400 text-slate-950 border-amber-600";
+
+          return `
+            <div class="font-tile w-11 h-13 sm:w-16 sm:h-20 md:w-20 md:h-24 rounded-2xl border-b-4 shadow-lg flex items-center justify-center text-2xl sm:text-4xl md:text-5xl font-bold ${tileStyle} transform transition">
+              ${displayChar}
+            </div>
+          `;
+        }).join("");
+
+        return `<div class="flex items-center gap-1.5 sm:gap-2.5 mx-1 sm:mx-3">${tilesHtml}</div>`;
+      }).join("");
+    }
+
+    function reshuffleHostLetters() {
+      const q = QUESTIONS[currentRoundIdx];
+      currentScrambled = scramblePhrase(q.answer);
+      renderScrambledTiles();
+    }
+
+    function revealFirstLetterHint() {
+      if (firstLetterRevealed) return;
+      firstLetterRevealed = true;
+      const firstChar = QUESTIONS[currentRoundIdx].answer[0];
+
+      // Ensure the first tile shows the first letter and avoid duplicate confusion
+      const firstWord = QUESTIONS[currentRoundIdx].answer.split(" ")[0];
+      if (firstWord.length > 1) {
+        const rest = firstWord.slice(1).split("");
+        for (let i = rest.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [rest[i], rest[j]] = [rest[j], rest[i]];
+        }
+        currentScrambled[0] = [firstChar, ...rest];
+      }
+
+      renderScrambledTiles();
+      const btn = document.getElementById("manualHintBtn");
+      btn.disabled = true;
+      btn.classList.add("opacity-50");
+
+      broadcastToPlayers({
+        type: "HINT_FIRST_LETTER",
+        letter: firstChar
+      });
+    }
+
+    function handleHostReceiveGuess(peerId, rawGuess) {
+      if (roundState !== "active") return;
+      const player = players[peerId];
+      if (!player || player.solvedRound) return;
+
+      const target = normalizeGuess(QUESTIONS[currentRoundIdx].answer);
+      const guess = normalizeGuess(rawGuess);
+
+      if (guess === target) {
+        const earned = calculateStepScore(timeRemaining);
+        const elapsed = +(ROUND_DURATION - timeRemaining).toFixed(1);
+
+        player.solvedRound = true;
+        player.roundPoints = earned;
+        player.roundTimeTaken = elapsed;
+        player.score += earned;
+
+        roundSolversOrder.push({
+          id: peerId,
+          name: player.name,
+          points: earned,
+          timeTaken: elapsed
+        });
+
+        sfxCorrect();
+        updateSolvedCounter();
+
+        // Add badge to stage feed
+        const feed = document.getElementById("liveSolversFeed");
+        const badge = document.createElement("span");
+        badge.className = "animate-pop px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-black";
+        badge.textContent = `⚡ ${player.name} (+${earned})`;
+        feed.appendChild(badge);
+
+        // Confirm directly to student's phone
+        if (player.conn && player.conn.open) {
+          player.conn.send({
+            type: "GUESS_RESULT",
+            correct: true,
+            earned,
+            totalScore: player.score,
+            speedRank: roundSolversOrder.length
+          });
+        }
+
+        // End round early if all connected players have solved it
+        const allPlayers = Object.values(players);
+        if (allPlayers.length > 0 && allPlayers.every(p => p.solvedRound)) {
+          setTimeout(() => {
+            if (roundState === "active") finishCurrentRound();
+          }, 700);
+        }
+      } else {
+        if (player.conn && player.conn.open) {
+          player.conn.send({
+            type: "GUESS_RESULT",
+            correct: false
+          });
+        }
+      }
+    }
+
+    function updateSolvedCounter() {
+      const total = Object.keys(players).length;
+      const solved = Object.values(players).filter(p => p.solvedRound).length;
+      document.getElementById("hostSolvedCount").textContent = `${solved} / ${total}`;
+    }
+
+    function scheduleDemoBots(answer) {
+      Object.values(players).forEach((p, idx) => {
+        if (!p.isBot) return;
+        const delayMs = 3000 + idx * 3800 + Math.random() * 2000;
+        setTimeout(() => {
+          if (roundState === "active" && !p.solvedRound) {
+            handleHostReceiveGuess(p.id, answer);
+          }
+        }, delayMs);
+      });
+    }
+
+    function finishCurrentRound() {
+      clearInterval(roundTimerInterval);
+      roundState = "reveal";
+      sfxReveal();
+
+      const q = QUESTIONS[currentRoundIdx];
+      showHostScreen("hostReveal");
+
+      document.getElementById("revealRoundNum").textContent = currentRoundIdx + 1;
+      document.getElementById("revealClueReminder").textContent = q.clue;
+
+      // Render unscrambled answer tiles
+      const answerWords = q.answer.split(" ");
+      document.getElementById("revealAnswerTiles").innerHTML = answerWords.map(word => {
+        const letters = word.split("").map(ch => `
+          <div class="font-tile w-11 h-13 sm:w-14 sm:h-16 rounded-2xl bg-emerald-400 text-slate-950 border-b-4 border-emerald-700 shadow-lg flex items-center justify-center text-2xl sm:text-4xl font-bold">
+            ${ch}
+          </div>
+        `).join("");
+        return `<div class="flex items-center gap-1.5 mx-2">${letters}</div>`;
+      }).join("");
+
+      // Render Fastest This Round
+      const fastestEl = document.getElementById("roundFastestList");
+      if (roundSolversOrder.length === 0) {
+        fastestEl.innerHTML = `<div class="text-sm text-slate-400 italic py-6 text-center">No one solved this word in time!</div>`;
+      } else {
+        fastestEl.innerHTML = roundSolversOrder.map((s, i) => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-700'} text-xs font-black flex items-center justify-center">
+                ${i + 1}
+              </span>
+              <span class="font-extrabold text-slate-800 text-sm">${escapeHtml(s.name)}</span>
+            </div>
+            <div class="text-right">
+              <span class="font-black text-emerald-600 text-sm">+${s.points}</span>
+              <span class="text-[11px] text-slate-400 ml-1">(${s.timeTaken}s)</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Compute sorted overall leaderboard
+      const ranked = getRankedPlayers();
+      const top10 = ranked.slice(0, 10);
+      const lbEl = document.getElementById("overallLeaderboardList");
+
+      if (top10.length === 0) {
+        lbEl.innerHTML = `<div class="col-span-full text-sm text-slate-400 italic py-6 text-center">Connect phones or use Solo Demo to track scores!</div>`;
+      } else {
+        lbEl.innerHTML = top10.map((p, idx) => `
+          <div class="flex items-center justify-between rounded-xl px-3.5 py-2.5 border ${idx === 0 ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="w-6 h-6 rounded-lg ${idx === 0 ? 'bg-amber-400 text-slate-950' : idx === 1 ? 'bg-slate-300 text-slate-900' : idx === 2 ? 'bg-orange-300 text-slate-950' : 'bg-slate-200 text-slate-600'} text-xs font-black flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <span class="font-extrabold text-slate-800 text-sm truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <span class="font-black text-blue-900 text-sm ml-2">${p.score} pts</span>
+          </div>
+        `).join("");
+      }
+
+      // Update Next Button Label
+      const nextBtn = document.getElementById("nextRoundBtn");
+      if (currentRoundIdx + 1 >= QUESTIONS.length) {
+        nextBtn.textContent = "Show Final Podium 🏆";
+      } else {
+        nextBtn.textContent = `Next Question (${currentRoundIdx + 2} / ${QUESTIONS.length}) →`;
+      }
+
+      // Send personalized rank & answer to each connected phone
+      ranked.forEach((p, idx) => {
+        if (p.conn && p.conn.open) {
+          p.conn.send({
+            type: "ROUND_END",
+            answer: q.answer,
+            rank: idx + 1,
+            totalPlayers: ranked.length,
+            totalScore: p.score,
+            isFinal: currentRoundIdx + 1 >= QUESTIONS.length
+          });
+        }
+      });
+    }
+
+    function advanceToNextRound() {
+      if (currentRoundIdx + 1 < QUESTIONS.length) {
+        startRound(currentRoundIdx + 1);
+      } else {
+        showFinalPodium();
+      }
+    }
+
+    function showFinalPodium() {
+      roundState = "podium";
+      sfxReveal();
+      showHostScreen("hostPodium");
+
+      const ranked = getRankedPlayers();
+      const first = ranked[0] || { name: "---", score: 0 };
+      const second = ranked[1] || { name: "---", score: 0 };
+      const third = ranked[2] || { name: "---", score: 0 };
+
+      document.getElementById("podium1Name").textContent = first.name;
+      document.getElementById("podium1Score").textContent = `${first.score} pts`;
+
+      document.getElementById("podium2Name").textContent = second.name;
+      document.getElementById("podium2Score").textContent = `${second.score} pts`;
+
+      document.getElementById("podium3Name").textContent = third.name;
+      document.getElementById("podium3Score").textContent = `${third.score} pts`;
+
+      const runners = ranked.slice(3, 15);
+      const runnerContainer = document.getElementById("finalRunnerUps");
+      if (runners.length === 0) {
+        runnerContainer.classList.add("hidden");
+      } else {
+        runnerContainer.classList.remove("hidden");
+        runnerContainer.innerHTML = runners.map((p, i) => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <span class="text-xs font-black text-slate-500">#${i + 4} <b class="text-slate-800 ml-1">${escapeHtml(p.name)}</b></span>
+            <span class="text-xs font-black text-blue-800">${p.score} pts</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function resetToLobby() {
+      clearInterval(roundTimerInterval);
+      roundState = "lobby";
+      if (isDemoMode) {
+        isDemoMode = false;
+        Object.keys(players).forEach(id => {
+          if (players[id].isBot) delete players[id];
+        });
+      }
+      updateLobbyRosterUI();
+      showHostScreen("hostLobby");
+    }
+
+    function getRankedPlayers() {
+      return Object.values(players).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.roundTimeTaken - b.roundTimeTaken;
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 9. PLAYER PHONE CONTROLLER LOGIC
+     * =========================================================================
+     */
+    function showPlayerScreen(screenId) {
+      ["playerJoinScreen", "playerLobbyScreen", "playerRoundScreen", "playerStandingsScreen"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(screenId).classList.remove("hidden");
+    }
+
+    function handlePlayerJoin(e) {
+      e.preventDefault();
+      ensureAudio();
+
+      const code = document.getElementById("playerRoomInput").value.trim().toUpperCase();
+      const name = document.getElementById("playerNameInput").value.trim();
+      if (code.length !== 4 || !name) return;
+
+      myPlayerName = name;
+      const btn = document.getElementById("playerJoinBtn");
+      const errBox = document.getElementById("playerJoinError");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Connecting...";
+
+      // If joining the same-browser Host (e.g., via "Switch to Player" or second browser tab), connect locally first
+      if (code === roomCode && useLocalFallback) {
+        connectPlayerViaLocalChannel(code, name, btn, errBox);
+        return;
+      }
+
+      const isSandboxed = window.location.protocol === "about:" ||
+                          window.location.href.includes("usercontent") ||
+                          window.location.href.includes("webcontainer") ||
+                          typeof Peer === "undefined";
+
+      if (isSandboxed) {
+        connectPlayerViaLocalChannel(code, name, btn, errBox);
+        return;
+      }
+
+      if (playerPeer) {
+        try { playerPeer.destroy(); } catch (err) {}
+      }
+
+      try {
+        playerPeer = new Peer({ debug: 0 });
+
+        playerPeer.on("open", () => {
+          hostConn = playerPeer.connect("PLK1983-" + code, { reliable: true });
+
+          const connectTimeout = setTimeout(() => {
+            if (!hostConn || !hostConn.open) {
+              connectPlayerViaLocalChannel(code, name, btn, errBox);
+            }
+          }, 5000);
+
+          hostConn.on("open", () => {
+            clearTimeout(connectTimeout);
+            hostConn.send({ type: "JOIN", name: myPlayerName });
+          });
+
+          hostConn.on("data", (msg) => {
+            handlePlayerReceiveMessage(msg);
+          });
+
+          hostConn.on("close", () => {
+            btn.disabled = false;
+            btn.textContent = "Reconnect →";
+          });
+        });
+
+        playerPeer.on("error", () => {
+          connectPlayerViaLocalChannel(code, name, btn, errBox);
+        });
+      } catch (err) {
+        connectPlayerViaLocalChannel(code, name, btn, errBox);
+      }
+    }
+
+    function connectPlayerViaLocalChannel(code, name, btn, errBox) {
+      // Direct in-memory connection if switched within the same tab
+      if (code === roomCode && localChannel) {
+        hostConn = {
+          open: true,
+          send: (payload) => {
+            const virtualConn = {
+              peer: myLocalPlayerId,
+              open: true,
+              send: (reply) => handlePlayerReceiveMessage(reply)
+            };
+            handleHostMessage(virtualConn, payload);
+          }
+        };
+        hostConn.send({ type: "JOIN", name });
+        return;
+      }
+
+      // Cross-tab BroadcastChannel connection
+      if ("BroadcastChannel" in window) {
+        if (playerLocalChannel) playerLocalChannel.close();
+        playerLocalChannel = new BroadcastChannel("PLK1983_STAGE_" + code);
+
+        let replied = false;
+        const localTimeout = setTimeout(() => {
+          if (!replied) {
+            errBox.classList.remove("hidden");
+            btn.disabled = false;
+            btn.textContent = "Join Game →";
+          }
+        }, 2500);
+
+        playerLocalChannel.onmessage = (event) => {
+          const data = event.data;
+          if (data && data.targetId === myLocalPlayerId && data.payload) {
+            replied = true;
+            clearTimeout(localTimeout);
+            handlePlayerReceiveMessage(data.payload);
+          }
+        };
+
+        hostConn = {
+          open: true,
+          send: (payload) => {
+            playerLocalChannel.postMessage({ senderId: myLocalPlayerId, payload });
+          }
+        };
+        hostConn.send({ type: "JOIN", name });
+      } else {
+        errBox.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "Join Game →";
+      }
+    }
+
+    function handlePlayerReceiveMessage(msg) {
+      if (!msg || !msg.type) return;
+
+      if (msg.type === "WELCOME") {
+        myTotalScore = msg.score || 0;
+        document.getElementById("playerDisplayBadge").textContent = msg.name;
+        if (msg.roundState === "active") {
+          setupPlayerRoundUI(msg);
+          if (msg.alreadySolved) {
+            showPlayerSolvedState(0, "-");
+          }
+        } else {
+          showPlayerScreen("playerLobbyScreen");
+        }
+      }
+
+      if (msg.type === "ROUND_START") {
+        setupPlayerRoundUI(msg);
+      }
+
+      if (msg.type === "POINTS_TICK") {
+        document.getElementById("playerLivePoints").textContent = `${msg.pointsAvailable} PTS`;
+      }
+
+      if (msg.type === "HINT_FIRST_LETTER") {
+        const firstBox = document.querySelector("#playerLetterPattern .letter-slot");
+        if (firstBox) {
+          firstBox.textContent = msg.letter;
+          firstBox.classList.remove("bg-slate-100", "border-slate-300");
+          firstBox.classList.add("bg-emerald-100", "border-emerald-500", "text-emerald-900");
+        }
+      }
+
+      if (msg.type === "GUESS_RESULT") {
+        if (msg.correct) {
+          mySolvedThisRound = true;
+          myTotalScore = msg.totalScore;
+          document.getElementById("playerTotalScore").textContent = myTotalScore;
+          sfxCorrect();
+          showPlayerSolvedState(msg.earned, msg.speedRank);
+        } else {
+          sfxWrong();
+          const input = document.getElementById("playerAnswerInput");
+          const fb = document.getElementById("playerFeedbackBanner");
+          input.classList.add("animate-shake", "border-rose-500");
+          fb.textContent = "Not quite — check spelling and try again!";
+          fb.className = "text-center text-xs font-black py-2 px-3 rounded-xl bg-rose-100 text-rose-700";
+          fb.classList.remove("hidden");
+          setTimeout(() => {
+            input.classList.remove("animate-shake", "border-rose-500");
+          }, 450);
+          input.focus();
+        }
+      }
+
+      if (msg.type === "ROUND_END") {
+        showPlayerScreen("playerStandingsScreen");
+        document.getElementById("playerRankDisplay").textContent = `#${msg.rank}`;
+        document.getElementById("playerFinalPointsDisplay").textContent = `${msg.totalScore} Points`;
+        document.getElementById("playerCorrectAnswerNote").textContent = `Correct Answer: ${msg.answer}`;
+
+        if (msg.isFinal) {
+          document.getElementById("playerStandingsEmoji").textContent = msg.rank <= 3 ? "🏆" : "🎉";
+          document.getElementById("playerStandingsLabel").textContent = "Final Tournament Rank";
+          document.getElementById("playerNextPrompt").textContent = "Thanks for playing with the English Elite Team!";
+        } else {
+          document.getElementById("playerStandingsEmoji").textContent = "🏅";
+          document.getElementById("playerStandingsLabel").textContent = `After Round ${currentRoundIdx + 1}`;
+          document.getElementById("playerNextPrompt").textContent = "Watch the stage screen for the next question...";
+        }
+      }
+    }
+
+    function setupPlayerRoundUI(msg) {
+      mySolvedThisRound = false;
+      showPlayerScreen("playerRoundScreen");
+
+      document.getElementById("playerInputCard").classList.remove("hidden");
+      document.getElementById("playerSolvedCard").classList.add("hidden");
+
+      document.getElementById("playerRoundNum").textContent = `${msg.roundIdx + 1} / ${msg.totalRounds}`;
+      document.getElementById("playerLivePoints").textContent = `${msg.pointsAvailable || 100} PTS`;
+      document.getElementById("playerTotalScore").textContent = myTotalScore;
+      document.getElementById("playerClueText").textContent = msg.clue;
+
+      const input = document.getElementById("playerAnswerInput");
+      input.value = "";
+      input.disabled = false;
+      document.getElementById("playerFeedbackBanner").classList.add("hidden");
+
+      // Render blank letter boxes matching word structure (e.g., 4 + 5 for STAR FERRY)
+      const patternEl = document.getElementById("playerLetterPattern");
+      const lengths = msg.wordLengths || [5];
+      patternEl.innerHTML = lengths.map((len, wIdx) => {
+        let boxes = "";
+        for (let i = 0; i < len; i++) {
+          const isHinted = wIdx === 0 && i === 0 && msg.firstLetterHint;
+          boxes += `
+            <span class="letter-slot w-7 h-8 rounded-lg border-2 ${isHinted ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : 'bg-slate-100 border-slate-300 text-slate-400'} flex items-center justify-center font-black text-sm">
+              ${isHinted ? msg.firstLetterHint : "•"}
+            </span>
+          `;
+        }
+        return `<div class="flex items-center gap-1 mx-1.5">${boxes}</div>`;
+      }).join("");
+
+      setTimeout(() => input.focus(), 150);
+    }
+
+    function submitPlayerAnswer(e) {
+      e.preventDefault();
+      if (mySolvedThisRound || !hostConn || !hostConn.open) return;
+
+      const input = document.getElementById("playerAnswerInput");
+      const guess = input.value.trim();
+      if (!guess) return;
+
+      hostConn.send({
+        type: "GUESS",
+        guess
+      });
+    }
+
+    function showPlayerSolvedState(earned, speedRank) {
+      document.getElementById("playerInputCard").classList.add("hidden");
+      document.getElementById("playerSolvedCard").classList.remove("hidden");
+      document.getElementById("playerEarnedBadge").textContent = `+${earned} PTS`;
+      document.getElementById("playerSpeedRankText").textContent =
+        speedRank !== "-" ? `You were #${speedRank} fastest this round!` : "Great job!";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
